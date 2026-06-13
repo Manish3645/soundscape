@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SmartRouteImport } from './routes/smart'
+import { Route as Search_backupRouteImport } from './routes/search_backup'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as LibraryRouteImport } from './routes/library'
@@ -18,6 +19,11 @@ import { Route as IndexRouteImport } from './routes/index'
 const SmartRoute = SmartRouteImport.update({
   id: '/smart',
   path: '/smart',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Search_backupRoute = Search_backupRouteImport.update({
+  id: '/search_backup',
+  path: '/search_backup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SearchRoute = SearchRouteImport.update({
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/library': typeof LibraryRoute
   '/profile': typeof ProfileRoute
   '/search': typeof SearchRoute
+  '/search_backup': typeof Search_backupRoute
   '/smart': typeof SmartRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/library': typeof LibraryRoute
   '/profile': typeof ProfileRoute
   '/search': typeof SearchRoute
+  '/search_backup': typeof Search_backupRoute
   '/smart': typeof SmartRoute
 }
 export interface FileRoutesById {
@@ -61,14 +69,28 @@ export interface FileRoutesById {
   '/library': typeof LibraryRoute
   '/profile': typeof ProfileRoute
   '/search': typeof SearchRoute
+  '/search_backup': typeof Search_backupRoute
   '/smart': typeof SmartRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/library' | '/profile' | '/search' | '/smart'
+  fullPaths:
+    | '/'
+    | '/library'
+    | '/profile'
+    | '/search'
+    | '/search_backup'
+    | '/smart'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/library' | '/profile' | '/search' | '/smart'
-  id: '__root__' | '/' | '/library' | '/profile' | '/search' | '/smart'
+  to: '/' | '/library' | '/profile' | '/search' | '/search_backup' | '/smart'
+  id:
+    | '__root__'
+    | '/'
+    | '/library'
+    | '/profile'
+    | '/search'
+    | '/search_backup'
+    | '/smart'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -76,6 +98,7 @@ export interface RootRouteChildren {
   LibraryRoute: typeof LibraryRoute
   ProfileRoute: typeof ProfileRoute
   SearchRoute: typeof SearchRoute
+  Search_backupRoute: typeof Search_backupRoute
   SmartRoute: typeof SmartRoute
 }
 
@@ -86,6 +109,13 @@ declare module '@tanstack/react-router' {
       path: '/smart'
       fullPath: '/smart'
       preLoaderRoute: typeof SmartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search_backup': {
+      id: '/search_backup'
+      path: '/search_backup'
+      fullPath: '/search_backup'
+      preLoaderRoute: typeof Search_backupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/search': {
@@ -124,8 +154,19 @@ const rootRouteChildren: RootRouteChildren = {
   LibraryRoute: LibraryRoute,
   ProfileRoute: ProfileRoute,
   SearchRoute: SearchRoute,
+  Search_backupRoute: Search_backupRoute,
   SmartRoute: SmartRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
